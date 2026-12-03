@@ -279,7 +279,13 @@ button:disabled:hover { background: transparent; }
 .fact dt { color: var(--muted); font-size: 16px; }
 .fact dd { margin: 3px 0 0; font-weight: 700; }
 .actions { display: flex; flex-wrap: wrap; margin-top: 24px; }
-.actions a { margin: 0 12px 10px 0; }
+.actions a, .actions button { margin: 0 12px 10px 0; }
+.trailer-panel { max-width: 1260px; margin: 28px auto 0; padding: 12px 0; }
+.trailer-controls { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.trailer-controls button { margin: 0 12px 8px 0; }
+#trailer-status { font-size: 16px; }
+#trailer-video, #trailer-embed { display: block; width: 100%; height: 65vh; border: 0; background: #000000; }
+#trailer-video { object-fit: contain; }
 
 .actions .primary::before {
   display: inline-block;

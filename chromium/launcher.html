@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movies Chromium Preview</title>
+<style>
+  body { margin: 8vh 6vw; background: #0f0f0f; color: #fff; font: 26px sans-serif; }
+  button { background: #fff; color: #0f0f0f; border: 0; padding: 12px 20px; font: inherit; }
+  button:focus { outline: 3px solid #fff; outline-offset: 5px; }
+</style>
+<main>
+  <p id="status" role="status">Opening Movies…</p>
+  <button id="open" hidden>Open Movies</button>
+</main>
+<script>
+(function () {
+  'use strict';
+  var status = document.getElementById('status');
+  var button = document.getElementById('open');
+  var bridge;
+
+  function finish(message) {
+    status.textContent = message;
+    button.hidden = false;
+    button.focus();
+  }
+
+  function call(uri, data, callback) {
+    var request = new window.PalmServiceBridge();
+    bridge = request;
+    var timer = window.setTimeout(function () {
+      if (bridge !== request) return;
+      bridge = null;
+      callback({});
+    }, 9000);
+    request.onservicecallback = function (message) {
+      if (bridge !== request) return;
+      window.clearTimeout(timer);
+      bridge = null;
+      var result;
+      try { result = JSON.parse(message); } catch (error) { result = {}; }
+      callback(result || {});
+    };
+    request.call(uri, JSON.stringify(data));
+  }
+
+  function openMovies() {
+    if (bridge) return;
+    status.textContent = 'Opening Movies…';
+    button.hidden = true;
+    if (typeof window.PalmServiceBridge !== 'function') {
+      finish('Open this preview on a webOS TV.');
+      return;
+    }
+    call('luna://com.local.lgmovies.chromium.catalog/start', {}, function (reply) {
+      if (!reply.returnValue || !/^http:\/\/127\.0\.0\.1:[0-9]{1,5}\/$/.test(reply.url)) {
+        finish('Movies couldn’t load its catalog.');
+        return;
+      }
+      call('luna://com.webos.applicationManager/launch', {
+        id: 'io.github.sarahahzub.chromium',
+        params: { target: reply.url, fullscreen: true }
+      }, function (result) {
+        finish(result.returnValue ? 'Movies is open in Chromium.' : 'Chromium Browser couldn’t open.');
+      });
+    });
+  }
+
+  button.addEventListener('click', openMovies);
+  document.addEventListener('webOSRelaunch', openMovies);
+  openMovies();
+}());
+</script>
+</html>

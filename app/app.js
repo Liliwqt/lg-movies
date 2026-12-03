@@ -7,6 +7,20 @@
   var POSTER_ORIGIN = 'https://images.metahub.space';
   var CHROMIUM = 'io.github.sarahahzub.chromium';
   var LG_BROWSER = 'com.webos.app.browser';
+  var TRAILER_ORIGIN = 'https://www.critic.de/fileadmin/Trailer/';
+  var TRAILERS = {
+    tt0816692: '2013/12/Interstellar_Trailer-en.mp4',
+    tt11378946: '2019/01/Michael_Trailer-2-en.mp4',
+    tt12042730: '2019/01/Project_Hail_Mary_Trailer-en.mp4',
+    tt26657236: '2019/01/Backrooms_Trailer-2-en.mp4',
+    tt33071426: '2019/01/The_Drama_Trailer-en.mp4'
+  };
+  var IMDB_TRAILERS = {
+    tt10160976: 'vi4064855577',
+    tt15398776: 'vi652854553',
+    tt1877830: 'vi3215114777'
+  };
+  var chromiumPreview = document.documentElement.hasAttribute('data-chromium-preview');
   var movies = window.IMDB_MOVIES || [];
   var byId = Object.create(null);
   var lists = { popular: movies };
@@ -22,7 +36,9 @@
   var ids = [
     'catalog', 'detail', 'search-form', 'query', 'results-heading', 'result-count',
     'results', 'empty', 'pagination', 'page-number', 'previous', 'next', 'back-catalog',
-    'movie-title', 'movie-poster', 'movie-genres', 'movie-facts', 'play', 'lg-play', 'imdb-link'
+    'movie-title', 'movie-poster', 'movie-genres', 'movie-facts', 'play', 'trailer',
+    'trailer-panel', 'trailer-video', 'trailer-toggle', 'trailer-close', 'trailer-status',
+    'trailer-embed', 'lg-play', 'imdb-link'
   ];
 
   ids.forEach(function (id) { ui[id] = document.getElementById(id); });
@@ -161,6 +177,7 @@
 
   function renderDetail(id) {
     var movie = byId[id];
+    var titleUrl = imdbLink(id);
     ui['movie-poster'].textContent = '';
     addPoster(ui['movie-poster'], id, 'medium');
     ui['movie-title'].textContent = movie ? movie[1] : id;
@@ -173,10 +190,17 @@
     }
     ui.play.href = PLAYER_ORIGIN + '/embed/movie/' + id;
     ui['lg-play'].href = ui.play.href;
-    ui['imdb-link'].href = imdbLink(id);
+    ui.trailer.hidden = !hasTrailer(id);
+    ui['imdb-link'].href = titleUrl;
+  }
+
+  function hasTrailer(id) {
+    return TRAILERS[id] || (chromiumPreview && IMDB_TRAILERS[id]);
   }
 
   function show(state) {
+    var wasTrailer = !ui['trailer-panel'].hidden;
+    if (wasTrailer) closeTrailer();
     var id = state && imdbId(state.id || '');
     activeView = id ? 'detail' : 'catalog';
     ui.catalog.hidden = Boolean(id);
@@ -184,7 +208,8 @@
     if (id) {
       window.scrollTo(0, 0);
       renderDetail(id);
-      focusElement(ui.play);
+      if (state.trailer && hasTrailer(id)) openTrailer(id);
+      else focusElement(wasTrailer && !ui.trailer.hidden ? ui.trailer : ui.play);
     } else {
       window.scrollTo(0, lastCatalogScroll);
       focusCatalog();
@@ -195,14 +220,70 @@
     if (activeView === 'catalog') lastCatalogScroll = window.pageYOffset;
     var state = { id: id };
     window.history.pushState(state, '', '#title/' + id);
+    if (hasTrailer(id)) navigateToTrailer(id);
+    else show(state);
+  }
+
+  function navigateToTrailer(id) {
+    var state = { id: id, trailer: true };
+    window.history.pushState(state, '', '#title/' + id + '/trailer');
     show(state);
   }
 
   function useExternalBrowser(event) {
+    if (!ui['trailer-panel'].hidden) ui['trailer-video'].pause();
     if (typeof window.PalmServiceBridge !== 'function') return;
     event.preventDefault();
-    var browser = event.currentTarget === ui.play ? CHROMIUM : LG_BROWSER;
-    launchBrowser(browser, event.currentTarget.href);
+    var link = event.currentTarget;
+    var browser = link === ui.play ? CHROMIUM : LG_BROWSER;
+    launchBrowser(browser, link.href);
+  }
+
+  function closeTrailer() {
+    var video = ui['trailer-video'];
+    var embed = ui['trailer-embed'];
+    ui['trailer-panel'].hidden = true;
+    if (video.hasAttribute('src')) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    if (embed.hasAttribute('src')) embed.removeAttribute('src');
+    ui['trailer-status'].textContent = '';
+  }
+
+  function playTrailerVideo() {
+    var result = ui['trailer-video'].play();
+    if (result && result.catch) {
+      result.catch(function (error) {
+        if (!ui['trailer-panel'].hidden && error.name !== 'AbortError') {
+          ui['trailer-status'].textContent = error.name === 'NotAllowedError' ?
+            'Press Play to start the trailer.' : 'The trailer is unavailable. Try again.';
+        }
+      });
+    }
+  }
+
+  function openTrailer(id) {
+    var direct = Boolean(TRAILERS[id]);
+    var video = ui['trailer-video'];
+    var embed = ui['trailer-embed'];
+    video.hidden = !direct;
+    embed.hidden = direct;
+    ui['trailer-toggle'].hidden = !direct;
+    ui['trailer-panel'].hidden = false;
+    ui['trailer-toggle'].textContent = 'Play';
+    ui['trailer-status'].textContent = 'Loading trailer…';
+    if (direct) video.src = TRAILER_ORIGIN + TRAILERS[id];
+    else embed.src = IMDB_ORIGIN + '/video/embed/' + IMDB_TRAILERS[id] + '/?autoplay=true';
+    ui['trailer-panel'].scrollIntoView(true);
+    focusElement(direct ? ui['trailer-toggle'] : ui['trailer-close']);
+    if (direct) playTrailerVideo();
+  }
+
+  function toggleTrailer() {
+    if (ui['trailer-video'].paused) playTrailerVideo();
+    else ui['trailer-video'].pause();
   }
 
   function launchBrowser(browser, url) {
@@ -233,7 +314,8 @@
     var rect = current.getBoundingClientRect();
     var x = rect.left + rect.width / 2;
     var y = rect.top + rect.height / 2;
-    var candidates = ui[activeView].querySelectorAll('button:not([disabled]), input, a[href]');
+    var area = ui['trailer-panel'].hidden ? ui[activeView] : ui['trailer-panel'];
+    var candidates = area.querySelectorAll('button:not([disabled]), input, a[href], iframe:not([hidden])');
     var best = null;
     var cost = Infinity;
     Array.prototype.forEach.call(candidates, function (candidate) {
@@ -291,9 +373,31 @@
     focusCatalog();
   }
   ui['back-catalog'].addEventListener('click', function () { window.history.back(); });
-  if (document.documentElement.hasAttribute('data-player-preview')) {
+  ui.trailer.addEventListener('click', function () {
+    var id = window.history.state && window.history.state.id;
+    if (!hasTrailer(id) || !ui['trailer-panel'].hidden) return;
+    navigateToTrailer(id);
+  });
+  ui['trailer-toggle'].addEventListener('click', toggleTrailer);
+  ui['trailer-close'].addEventListener('click', function () { window.history.back(); });
+  ui['trailer-embed'].addEventListener('load', function () {
+    if (!ui['trailer-panel'].hidden && !ui['trailer-embed'].hidden) ui['trailer-status'].textContent = '';
+  });
+  ui['trailer-video'].addEventListener('playing', function () {
+    if (ui['trailer-panel'].hidden) return;
+    ui['trailer-toggle'].textContent = 'Pause';
+    ui['trailer-status'].textContent = '';
+  });
+  ['pause', 'ended', 'error'].forEach(function (name) {
+    ui['trailer-video'].addEventListener(name, function () {
+      if (ui['trailer-panel'].hidden) return;
+      ui['trailer-toggle'].textContent = 'Play';
+      ui['trailer-status'].textContent = name === 'error' ? 'The trailer is unavailable. Try again.' : '';
+    });
+  });
+  if (chromiumPreview || document.documentElement.hasAttribute('data-player-preview')) {
     ui.play.removeAttribute('target');
-    ui.play.textContent = 'Play in Movies';
+    if (!chromiumPreview) ui.play.textContent = 'Play in Movies';
     ui['lg-play'].hidden = true;
   } else {
     ui.play.addEventListener('click', useExternalBrowser);
@@ -303,6 +407,23 @@
   window.addEventListener('popstate', function (event) { show(event.state); });
   document.addEventListener('keydown', function (event) {
     var key = event.keyCode;
+    if (!ui['trailer-panel'].hidden && !ui['trailer-video'].hidden) {
+      if (key === 415 || event.key === 'MediaPlay') {
+        event.preventDefault();
+        playTrailerVideo();
+        return;
+      }
+      if (key === 19 || event.key === 'MediaPause') {
+        event.preventDefault();
+        ui['trailer-video'].pause();
+        return;
+      }
+      if (key === 179 || event.key === 'MediaPlayPause') {
+        event.preventDefault();
+        toggleTrailer();
+        return;
+      }
+    }
     if ((key === 27 || key === 461) && activeView !== 'catalog') {
       event.preventDefault();
       window.history.back();
@@ -313,7 +434,7 @@
     event.preventDefault();
     moveFocus(key === 37 || key === 39, key === 37 || key === 38 ? -1 : 1);
   });
-  var initial = /^#title\/(tt[0-9]{7,12})(\/play|\/video)?$/.exec(window.location.hash);
+  var initial = /^#title\/(tt[0-9]{7,12})(?:\/(?:play|video|trailer))?$/.exec(window.location.hash);
   renderCatalog();
   if (initial && !window.history.state) {
     window.history.replaceState(null, '', '#catalog');
