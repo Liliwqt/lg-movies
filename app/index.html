@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="img-src 'self' https://images.metahub.space; frame-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Movies</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="catalog" class="screen">
+    <header class="catalog-header">
+      <h1>Movies</h1>
+      <form id="search-form" class="search" role="search">
+        <label class="sr-only" for="query">Movie title or IMDb link</label>
+        <input id="query" type="text" maxlength="240" placeholder="Title or IMDb link" autocomplete="off" spellcheck="false">
+        <button type="submit" class="primary">Search</button>
+      </form>
+    </header>
+    <nav class="filters" aria-label="Browse movies">
+      <button type="button" data-sort="recent" aria-pressed="true">Newest</button>
+      <button type="button" data-sort="popular" aria-pressed="false">Popular</button>
+      <button type="button" data-sort="rated" aria-pressed="false">Top rated</button>
+    </nav>
+    <section aria-labelledby="results-heading">
+      <div class="section-header">
+        <h2 id="results-heading">Newest movies</h2>
+        <p id="result-count" class="muted" aria-live="polite"></p>
+      </div>
+      <p id="empty" class="muted" hidden>No matching movies. Try another title or enter an IMDb title link.</p>
+      <ul id="results" class="results"></ul>
+      <nav id="pagination" class="pagination" aria-label="Catalog pages">
+        <button type="button" id="previous" aria-label="Previous page">Previous</button>
+        <span id="page-number" class="muted"></span>
+        <button type="button" id="next" aria-label="Next page">Next</button>
+      </nav>
+    </section>
+    <footer class="attribution">Information courtesy of IMDb (https://www.imdb.com). Used with permission. Posters from MetaHub.</footer>
+  </main>
+
+  <main id="detail" class="screen" hidden>
+    <nav class="screen-nav"><button type="button" id="back-catalog">Back to movies</button></nav>
+    <article class="detail-body">
+      <div id="movie-poster" class="detail-poster" aria-hidden="true"></div>
+      <div class="detail-copy">
+        <h1 id="movie-title"></h1>
+        <p id="movie-genres" class="muted"></p>
+        <dl id="movie-facts" class="facts"></dl>
+        <div class="actions">
+          <a id="play" class="primary" target="_blank" rel="noopener noreferrer">Play fullscreen</a>
+          <a id="lg-play" target="_blank" rel="noopener noreferrer">Open in LG browser</a>
+          <a id="imdb-link" target="_blank" rel="noopener noreferrer">View on IMDb</a>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

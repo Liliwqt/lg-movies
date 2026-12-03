@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: #141619; color: #f2f4f7; }
+body { margin: 0; font-family: "LG Smart UI", "Noto Sans", sans-serif; font-size: 22px; line-height: 1.4; }
+button, input, a { font: inherit; }
+button, a, input { color: inherit; }
+button, .actions a {
+  border: 1px solid #454c55;
+  border-radius: 6px;
+  background: #24282e;
+  min-height: 54px;
+  padding: 11px 21px;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, .actions a:hover { background: #303640; }
+button:focus, a:focus, input:focus { outline: 3px solid #9dccff; outline-offset: 3px; }
+button:disabled { opacity: .4; cursor: default; }
+.primary, .actions .primary { color: #101923; background: #a5ccf6; border-color: #a5ccf6; font-weight: 700; }
+.primary:hover, .actions .primary:hover { background: #c0defe; }
+h1, h2, p { margin: 0; }
+.screen { max-width: 1920px; margin: 0 auto; padding: 4vh 4vw; }
+.muted { color: #b5bec8; }
+.catalog-header, .section-header { display: flex; align-items: center; justify-content: space-between; }
+.catalog-header { padding-bottom: 26px; border-bottom: 1px solid #353b43; }
+h1 { font-size: 46px; line-height: 1.18; font-weight: 700; }
+h2 { font-size: 30px; font-weight: 700; }
+.search { display: flex; align-items: stretch; width: 48%; max-width: 720px; }
+.search input { min-width: 0; flex: 1; background: #20242a; border: 1px solid #505965; border-radius: 6px; padding: 11px 16px; }
+.search button { margin-left: 12px; }
+.search input::placeholder { color: #abb5bf; opacity: 1; }
+.filters { display: flex; margin: 23px 0 22px; }
+.filters button { margin-right: 12px; }
+.filters [aria-pressed="true"] { border-color: #9dccff; color: #c8e2ff; background: #233141; }
+.section-header { margin-bottom: 14px; }
+.results { display: flex; flex-wrap: wrap; margin: 0 -8px; padding: 0; list-style: none; }
+.results li { display: flex; width: 16.666667%; padding: 0 8px 16px; }
+.movie { display: flex; flex-direction: column; align-items: stretch; width: 100%; text-align: left; padding: 8px; }
+.movie-poster, .detail-poster { flex: 0 0 auto; overflow: hidden; border-radius: 4px; background: #181a1e; }
+.movie-poster { position: relative; display: block; width: 100%; padding-top: 150%; }
+.movie-poster img, .detail-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.movie-poster img { position: absolute; top: 0; left: 0; }
+.movie-copy { min-width: 0; padding: 8px 4px 4px; }
+.movie-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 2.5em; overflow: hidden; overflow-wrap: break-word; font-size: 21px; line-height: 1.25; font-weight: 700; }
+.movie-meta { display: block; margin-top: 4px; color: #b5bec8; font-size: 16px; }
+.pagination { display: flex; align-items: center; justify-content: flex-end; margin-top: 6px; }
+.pagination span { text-align: center; min-width: 105px; padding: 0 14px; }
+.attribution { margin-top: 20px; color: #b5bec8; font-size: 16px; }
+.detail-body { display: flex; align-items: flex-start; margin: 7vh auto 0; width: 90%; max-width: 1170px; }
+.detail-poster { width: 228px; height: 342px; margin-right: 32px; }
+.detail-copy { min-width: 0; flex: 1; }
+.detail-body h1 { font-size: 58px; overflow-wrap: break-word; }
+#movie-genres { margin-top: 14px; }
+.facts { display: flex; flex-wrap: wrap; padding: 22px 0; margin: 30px 0; border-top: 1px solid #353b43; border-bottom: 1px solid #353b43; }
+.facts:empty { display: none; }
+.fact { min-width: 170px; margin-right: 28px; }
+.fact dt { color: #b5bec8; font-size: 17px; }
+.fact dd { margin: 3px 0 0; font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; margin-top: 28px; }
+.actions a { margin: 0 14px 8px 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+@media (max-height: 800px) {
+  .catalog-header { padding-bottom: 16px; }
+  .filters { margin-top: 15px; margin-bottom: 15px; }
+  .movie-title { font-size: 18px; }
+  .results li { padding-bottom: 12px; }
+  .detail-poster { width: 192px; height: 288px; }
+}
+@media (max-width: 950px) {
+  .results li { width: 25%; }
+  .search { width: 60%; }
+}
+@media (max-width: 600px) {
+  .catalog-header { display: block; }
+  .search { margin-top: 15px; width: 100%; }
+  .results li { width: 50%; }
+  .filters button { padding-right: 10px; padding-left: 10px; font-size: 18px; }
+  .detail-body { display: block; }
+  .detail-poster { width: 144px; height: 216px; margin-bottom: 16px; }
+  .detail-body h1 { font-size: 42px; }
+}

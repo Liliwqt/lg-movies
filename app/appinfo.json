@@ -1,0 +1,15 @@
+{
+  "id": "com.local.lgmovies",
+  "version": "1.5.1",
+  "vendor": "Local",
+  "type": "web",
+  "main": "index.html",
+  "title": "Movies",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "bgColor": "#141619",
+  "requiredACG": [
+    "application.launcher"
+  ]
+}
