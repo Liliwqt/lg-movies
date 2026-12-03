@@ -8,7 +8,7 @@
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "resolution": "1920x1080",
-  "bgColor": "#141619",
+  "bgColor": "#0f0f0f",
   "requiredACG": [
     "application.launcher"
   ]

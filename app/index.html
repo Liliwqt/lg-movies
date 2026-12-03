@@ -19,29 +19,33 @@
         <button type="submit" class="primary">Search</button>
       </form>
     </header>
-    <nav class="filters" aria-label="Browse movies">
-      <button type="button" data-sort="recent" aria-pressed="true">Newest</button>
-      <button type="button" data-sort="popular" aria-pressed="false">Popular</button>
-      <button type="button" data-sort="rated" aria-pressed="false">Top rated</button>
-    </nav>
     <section aria-labelledby="results-heading">
-      <div class="section-header">
-        <h2 id="results-heading">Newest movies</h2>
-        <p id="result-count" class="muted" aria-live="polite"></p>
+      <h2 id="results-heading" class="sr-only">Newest movies</h2>
+      <div class="catalog-toolbar">
+        <nav class="filters" aria-label="Browse movies">
+          <button type="button" data-sort="recent" aria-pressed="true">Newest</button>
+          <button type="button" data-sort="popular" aria-pressed="false">Popular</button>
+          <button type="button" data-sort="rated" aria-pressed="false">Top rated</button>
+        </nav>
+        <div class="catalog-position">
+          <p id="result-count" class="muted" aria-live="polite"></p>
+          <nav id="pagination" class="pagination" aria-label="Catalog pages">
+            <button type="button" id="previous" aria-label="Previous page"><span aria-hidden="true">←</span></button>
+            <span id="page-number" class="muted"></span>
+            <button type="button" id="next" aria-label="Next page"><span aria-hidden="true">→</span></button>
+          </nav>
+        </div>
       </div>
       <p id="empty" class="muted" hidden>No matching movies. Try another title or enter an IMDb title link.</p>
       <ul id="results" class="results"></ul>
-      <nav id="pagination" class="pagination" aria-label="Catalog pages">
-        <button type="button" id="previous" aria-label="Previous page">Previous</button>
-        <span id="page-number" class="muted"></span>
-        <button type="button" id="next" aria-label="Next page">Next</button>
-      </nav>
     </section>
     <footer class="attribution">Information courtesy of IMDb (https://www.imdb.com). Used with permission. Posters from MetaHub.</footer>
   </main>
 
   <main id="detail" class="screen" hidden>
-    <nav class="screen-nav"><button type="button" id="back-catalog">Back to movies</button></nav>
+    <nav class="screen-nav">
+      <button type="button" id="back-catalog"><span aria-hidden="true">←</span> Back to movies</button>
+    </nav>
     <article class="detail-body">
       <div id="movie-poster" class="detail-poster" aria-hidden="true"></div>
       <div class="detail-copy">
